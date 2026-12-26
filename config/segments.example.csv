@@ -1,0 +1,2 @@
+segment_id,osm_way_id,name,highway,lanes,length_m,lat,lon
+ULH-001,000000000,EXAMPLE - replace with your own export,primary,2,420,19.223600,73.167200

@@ -1,0 +1,4 @@
+segment_id,name,osm_way_id,observed_at_utc,observed_at_ist,current_speed_kmh,free_flow_speed_kmh,current_travel_time_s,free_flow_travel_time_s,confidence,road_closed,frc,congestion_index,http_status,error
+ULH-001,Kalyan Badlapur Road,25373934,2026-12-26T07:00:36Z,2026-12-26T12:30:36+05:30,26,26,2098,2098,1,0,FRC2,0.0,200,
+ULH-002,Kalyan-Murbad Road,30974388,2026-12-26T07:00:36Z,2026-12-26T12:30:36+05:30,24,24,228,228,1,0,FRC2,0.0,200,
+ULH-003,Kalyan Badlapur Road,1555031600,2026-12-26T07:00:36Z,2026-12-26T12:30:36+05:30,26,26,2098,2098,1,0,FRC2,0.0,200,

@@ -1,0 +1,3 @@
+requests>=2.32
+# Only needed when DATABASE_URL is set (Postgres / Supabase / Neon):
+psycopg[binary]>=3.2

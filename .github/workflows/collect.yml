@@ -1,0 +1,52 @@
+name: collect-traffic
+
+# Runs on GitHub's servers, so your PC can be off.
+# Hourly at :07 — deliberately off the top of the hour, where GitHub's
+# scheduler queue is busiest and runs get delayed or dropped.
+# Hourly, not every 30 minutes, because TomTom's free allowance for this
+# endpoint is 20,000 requests per MONTH: 25 segments x 24 = 600/day.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:        # lets you trigger a pass by hand from the Actions tab
+
+permissions:
+  contents: write           # needed to commit the CSV back to the repo
+
+concurrency:
+  group: traffic-collect    # never let two passes overlap
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: One collection pass
+        env:
+          TOMTOM_API_KEY: ${{ secrets.TOMTOM_API_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # optional; empty = CSV mode
+        run: python collect.py --once
+
+      - name: Commit the readings
+        if: always()
+        run: |
+          git config user.name  "traffic-collector"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "no new rows in this pass"
+          else
+            git commit -m "data: $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

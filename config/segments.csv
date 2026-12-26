@@ -1,0 +1,26 @@
+segment_id,osm_way_id,name,highway,lanes,length_m,lat,lon
+ULH-001,25373934,Kalyan Badlapur Road,primary,,1781,19.224154,73.166706
+ULH-002,30974388,Kalyan-Murbad Road,primary,,1927,19.239777,73.141866
+ULH-003,1555031600,Kalyan Badlapur Road,primary,,1361,19.230663,73.153634
+ULH-004,1346554489,Kalyan Badlapur Road,primary,,1335,19.216803,73.179429
+ULH-005,791186794,Kalyan Badlapur Road,primary,,1232,19.222869,73.168943
+ULH-006,1432235410,Kalyan-Murbad Road,primary,,733,19.24139,73.147292
+ULH-007,1346554488,Kalyan Badlapur Road,primary,,708,19.218083,73.176763
+ULH-008,25373799,Kalyan Badlapur Road,primary,,630,19.236061,73.143743
+ULH-009,236062967,Vitthalwadi Kalyan West Flyover,secondary,,507,19.231536,73.144498
+ULH-010,788759080,Ulhasnagar Municipal Corporation Road,secondary,,419,19.231187,73.158067
+ULH-011,1171915858,Ulhasnagar Municipal Corporation Road,secondary,,407,19.231123,73.158016
+ULH-012,790712817,Kurla Camp Rd,secondary,,2098,19.207015,73.168672
+ULH-013,122595233,Kurla Camp Rd,secondary,,1409,19.206011,73.171391
+ULH-014,1570267422,Santoshi Mata Road,secondary,,1161,19.242179,73.142003
+ULH-015,122595246,Dr. Babasaheb Ambedkar Road,secondary,,1153,19.239258,73.154304
+ULH-016,573021116,,secondary,,1226,19.227299,73.150098
+ULH-017,791236255,Ashale Gaon Road,tertiary,,1914,19.213837,73.154932
+ULH-018,573021121,Mhasoba Mandir Road,tertiary,,1698,19.205727,73.140317
+ULH-019,216730535,Central Hospital Road,tertiary,,1126,19.22912,73.165013
+ULH-020,1431421363,Church Road,tertiary,,1100,19.208843,73.142589
+ULH-021,236070056,Dhobighat Road,tertiary,,1076,19.24007,73.169925
+ULH-022,791236254,Ashale Gaon Road,tertiary,,1073,19.210067,73.154913
+ULH-023,785808812,,unclassified,,350,19.214394,73.180248
+ULH-024,785808811,,unclassified,,289,19.214705,73.179889
+ULH-025,1338565679,,unclassified,,225,19.226539,73.153832
