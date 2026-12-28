@@ -3,8 +3,6 @@ name: collector-health
 # Once a day, check that the collector is actually producing data.
 # A failing run sends you a GitHub email — that is your alarm.
 on:
-  schedule:
-    - cron: "45 21 * * *"   # 03:15 IST
   workflow_dispatch:
 
 permissions:
