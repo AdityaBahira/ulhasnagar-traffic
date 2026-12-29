@@ -1,6 +1,6 @@
 # Ulhasnagar traffic collector
 
-Collects road-segment speeds for the Ulhasnagar corridor every 30 minutes and stores
+Collects road-segment speeds for the Ulhasnagar corridor every 60 minutes and stores
 them, **with your PC switched off**. It runs on GitHub's servers on a schedule, writes
 one CSV file per day back into the repository, and emails you if collection stops.
 
@@ -44,7 +44,7 @@ and the schema stay as they are.
 | Runs with the PC off | GitHub Actions scheduled workflow (`cron: "7 * * * *"`, hourly) |
 | No server to manage | GitHub-hosted runner, ephemeral, nothing to patch |
 | Free | Public repo = unlimited Actions minutes; private repo = 2,000 min/month (a pass takes ~1 min, 24 passes/day ≈ 720 min/month) |
-| Survives a failed run | Every pass is independent; the next one is 30 minutes later; failed attempts are logged as rows with an `error` column |
+| Survives a failed run | Every pass is independent; the next one is 60 minutes later; failed attempts are logged as rows with an `error` column |
 | Never exceeds the API quota | TomTom's free allowance for Flow Segment Data is **20,000 requests per month**. 25 segments × hourly = 600/day = 18,000–18,600/month, plus a `--max-requests` hard cap |
 | Tells you when it breaks | A second workflow checks 24-hour coverage daily and fails loudly → GitHub emails you |
 | Data is not lost | CSV is committed to the repo (versioned, downloadable), or use Postgres for a real database |
@@ -65,7 +65,7 @@ config/segments.example.csv    the format to produce (1 dummy row)
 scripts/make_segments.py       OSM GeoJSON  ->  config/segments.csv
 scripts/report_gaps.py         coverage / gap report, used by the health job
 scripts/check_coverage.py      does TomTom actually have data on your roads? (run after --probe)
-.github/workflows/collect.yml  the 30-minute schedule
+.github/workflows/collect.yml  the 60-minute schedule
 .github/workflows/health.yml   the daily coverage alarm
 data/readings/YYYY-MM-DD.csv   output, one file per IST day, committed by the workflow
 ```
@@ -251,7 +251,7 @@ fewer segments: 50 segments every 2 hours costs the same 600 requests a day as 2
 
 ```bash
 python collect.py --once                    # one pass
-python collect.py --loop --interval 1800    # every 30 minutes while the PC is on
+python collect.py --loop --interval 3600    # every 60 minutes while the PC is on
 python collect.py --dry-run                 # show the plan, make no requests
 python collect.py --probe                   # inspect one raw API response
 python collect.py --once --limit 3 --max-requests 5
