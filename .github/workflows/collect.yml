@@ -6,9 +6,8 @@ name: collect-traffic
 # Hourly, not every 30 minutes, because TomTom's free allowance for this
 # endpoint is 20,000 requests per MONTH: 25 segments x 24 = 600/day.
 on:
-  schedule:
-    - cron: "7 * * * *"
-  workflow_dispatch:        # lets you trigger a pass by hand from the Actions tab
+  workflow_dispatch:
+      # lets you trigger a pass by hand from the Actions tab
 
 permissions:
   contents: write           # needed to commit the CSV back to the repo

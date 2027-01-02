@@ -300,7 +300,7 @@ fewer segments: 50 segments every 2 hours costs the same 600 requests a day as 2
 
 ```bash
 python collect.py --once                    # one pass
-python collect.py --loop --interval 1800    # every 30 minutes while the PC is on
+python collect.py --loop --interval 3600    # every 60 minutes while the PC is on
 python collect.py --dry-run                 # show the plan, make no requests
 python collect.py --probe                   # inspect one raw API response
 python collect.py --once --limit 3 --max-requests 5
