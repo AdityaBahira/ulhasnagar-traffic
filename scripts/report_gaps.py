@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CYCLE_MINUTES = 30  # one reading per segment per 30 minutes
+CYCLE_MINUTES = 60  # one reading per segment per hour (the sampling interval)
 
 
 def load_rows(hours: int) -> list[dict]:

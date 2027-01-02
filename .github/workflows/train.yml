@@ -1,0 +1,40 @@
+name: train-model
+
+# Weekly retrain. Triggered by cron-job.org (workflow_dispatch) because GitHub's
+# own scheduler is unreliable — add a second cron-job.org job pointing at:
+#   https://api.github.com/repos/<you>/<repo>/actions/workflows/train.yml/dispatches
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write          # to commit the new model and metrics
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-train.txt
+
+      - name: Train and evaluate
+        run: python scripts/train.py
+
+      - name: Commit the model if it improved
+        run: |
+          git config user.name  "traffic-trainer"
+          git config user.email "actions@users.noreply.github.com"
+          git add models
+          if git diff --cached --quiet; then
+            echo "no new model (champion unchanged)"
+          else
+            git commit -m "model: $(date -u +%Y-%m-%d) retrain"
+            git push
+          fi

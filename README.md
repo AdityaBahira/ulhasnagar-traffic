@@ -1,6 +1,6 @@
 # Ulhasnagar traffic collector
 
-Collects road-segment speeds for the Ulhasnagar corridor every 30 minutes and stores
+Collects road-segment speeds for the Ulhasnagar corridor every hour and stores
 them, **with your PC switched off**. It runs on GitHub's servers on a schedule, writes
 one CSV file per day back into the repository, and emails you if collection stops.
 
@@ -44,7 +44,7 @@ and the schema stay as they are.
 | Runs with the PC off | GitHub Actions scheduled workflow (`cron: "7 * * * *"`, hourly) |
 | No server to manage | GitHub-hosted runner, ephemeral, nothing to patch |
 | Free | Public repo = unlimited Actions minutes; private repo = 2,000 min/month (a pass takes ~1 min, 24 passes/day ≈ 720 min/month) |
-| Survives a failed run | Every pass is independent; the next one is 30 minutes later; failed attempts are logged as rows with an `error` column |
+| Survives a failed run | Every pass is independent; the next one is an hour later; failed attempts are logged as rows with an `error` column |
 | Never exceeds the API quota | TomTom's free allowance for Flow Segment Data is **20,000 requests per month**. 25 segments × hourly = 600/day = 18,000–18,600/month, plus a `--max-requests` hard cap |
 | Tells you when it breaks | A second workflow checks 24-hour coverage daily and fails loudly → GitHub emails you |
 | Data is not lost | CSV is committed to the repo (versioned, downloadable), or use Postgres for a real database |
@@ -65,10 +65,59 @@ config/segments.example.csv    the format to produce (1 dummy row)
 scripts/make_segments.py       OSM GeoJSON  ->  config/segments.csv
 scripts/report_gaps.py         coverage / gap report, used by the health job
 scripts/check_coverage.py      does TomTom actually have data on your roads? (run after --probe)
-.github/workflows/collect.yml  the 30-minute schedule
+scripts/enrich.py              weather (Open-Meteo) + holiday calendar for every hour we hold
+scripts/train.py               weekly retrain: features -> model -> evaluate -> promote if better
+models/                        the live model (model.joblib) and its score (metrics.json)
+.github/workflows/train.yml    the weekly retrain workflow
+.github/workflows/collect.yml  the hourly schedule
 .github/workflows/health.yml   the daily coverage alarm
 data/readings/YYYY-MM-DD.csv   output, one file per IST day, committed by the workflow
 ```
+
+---
+
+## Weather and holidays
+
+`scripts/enrich.py` fills two tables from the readings already in the repo:
+
+    data/weather/weather_hourly.csv   one row per hour (IST): temperature, precipitation, rain,
+                                      humidity, wind, visibility, weather code, source
+    data/calendar/holidays.csv        public holidays for Maharashtra (holidays package)
+
+It is idempotent — it fetches only the hours that are missing, so it can run daily.
+Older days come from the Open-Meteo archive (ERA5); the last few days, which the archive
+lags, come from the forecast API's past_days. The `source` column says which.
+
+To add your own dates (local festivals, exam days, bandhs) create
+`data/calendar/local_events.csv` with two columns, `date,name`, and they are merged in.
+
+---
+
+## Retraining
+
+`scripts/train.py` trains a 1-hour-ahead congestion model on everything in
+`data/readings/`, scores it on the most recent week the model has never seen,
+and compares it with the model that is live:
+
+    model MAE 0.0412 | baseline MAE 0.0580 | skill +29.0%
+
+* It refuses to train on less than 21 days of data (`--min-days`).
+* It splits by time: last 7 days = test, the 7 before that = validation, the rest = train.
+* **Champion rule:** the new model replaces `models/model.joblib` only if its
+  held-out skill is at least 1% better than the live model's (`--min-gain`).
+  Otherwise the old model stays and the job says so.
+* The baseline is the seasonal-naive average for that segment, weekday and hour —
+  the same baseline the proposal compares against.
+
+Run it by hand any time:
+
+```bash
+python scripts/train.py
+python scripts/train.py --force        # promote even if it did not improve
+```
+
+The workflow `train-model` runs it; add a cron-job.org job (Sunday 04:00 IST) on
+`.../workflows/train.yml/dispatches` with the same headers and `{"ref":"main"}`.
 
 ---
 
